@@ -1,0 +1,8 @@
+import {ctx} from '@/lib/ctx';import {card,inp,btn,btn2,CUST_ST} from '@/lib/ui';import {addCustomer,setCustomerStatus} from '../actions';
+export default async function P({searchParams:sp0}:{searchParams:Promise<{err?:string;q?:string}>}){const searchParams=await sp0;
+ const {sb,bid}=await ctx();const s=(searchParams.q||'').replace(/[%,()]/g,'');let q=sb.from('customers').select('*').eq('business_id',bid).order('created_at',{ascending:false});
+ if(s)q=q.or(`name.ilike.%${s}%,handle.ilike.%${s}%`);const {data:cs=[]}:any=await q;
+ return <div><h1 className="mb-4 text-2xl font-bold">Clients</h1>{searchParams.err&&<p className="mb-3 text-sm text-amber-400">{searchParams.err}</p>}
+ <form className="mb-3"><input name="q" defaultValue={searchParams.q} placeholder="Rechercher nom ou pseudo…" className={inp}/></form>
+ <form action={addCustomer} className={card+' mb-5 grid gap-3 sm:grid-cols-4'}><input name="name" required placeholder="Nom" className={inp}/><input name="handle" placeholder="@pseudo" className={inp}/><input name="contact" placeholder="Contact" className={inp}/><button className={btn}>Ajouter</button></form>
+ <div className={card+' overflow-x-auto'}><table className="w-full text-sm"><tbody>{cs.map((c:any)=><tr key={c.id} className="border-t border-line"><td className="py-2 font-medium">{c.name}</td><td className="text-brand">{c.handle}</td><td><form action={setCustomerStatus} className="flex gap-2"><input type="hidden" name="id" value={c.id}/><select name="status" defaultValue={c.status} className={inp+' !w-auto'}>{Object.entries(CUST_ST).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select><button className={btn2}>OK</button></form></td></tr>)}</tbody></table></div></div>}

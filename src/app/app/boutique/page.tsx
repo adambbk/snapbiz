@@ -1,0 +1,15 @@
+import {headers} from 'next/headers';import QRCode from 'qrcode';import {ctx} from '@/lib/ctx';import {card,inp,btn} from '@/lib/ui';import {saveShop} from '../actions';
+export default async function P({searchParams:sp0}:{searchParams:Promise<{err?:string}>}){const searchParams=await sp0;
+ const {sb,bid,biz}=await ctx();const {data:s}:any=await sb.from('store_settings').select('*').eq('business_id',bid).single();
+ const h=await headers();const url=`${h.get('x-forwarded-proto')||'http'}://${h.get('host')}/b/${biz.slug}`;const qr=await QRCode.toDataURL(url,{margin:1,width:220});
+ return <div><h1 className="mb-4 text-2xl font-bold">Ma boutique</h1>{searchParams.err&&<p className="mb-3 text-sm text-amber-400">{searchParams.err}</p>}
+ <div className="grid gap-5 lg:grid-cols-[2fr_1fr]"><form action={saveShop} className={card+' space-y-3'}>
+ <div className="flex items-center gap-3">{s?.logo_url?<img src={s.logo_url} alt="" className="size-16 rounded-full object-cover"/>:<div className="grid size-16 place-items-center rounded-full bg-brand text-2xl font-bold text-black">{biz.name[0]}</div>}<label className="flex-1 text-xs text-mu">Photo de profil (jpg, png, webp · 2 Mo max)<input name="logo" type="file" accept="image/jpeg,image/png,image/webp" className={inp}/></label></div>
+ <label className="block text-xs text-mu">Nom de l'entreprise<input name="name" defaultValue={biz.name} className={inp}/></label>
+ <label className="block text-xs text-mu">Description<textarea name="description" defaultValue={s?.description||''} rows={2} className={inp}/></label>
+ <label className="block text-xs text-mu">Bannière<input name="banner" defaultValue={s?.banner_text||''} placeholder="Ex : -10% ce week-end" className={inp}/></label>
+ <label className="block text-xs text-mu">Couleur principale<input name="color" type="color" defaultValue={s?.color||'#16C784'} className={inp+' h-11'}/></label>
+ <label className="block text-xs text-mu">Snapchat (pseudo)<input name="snapchat" defaultValue={s?.snapchat||''} className={inp}/></label><label className="flex gap-2 text-sm"><input type="checkbox" name="se" defaultChecked={s?.snapchat_enabled}/>Bouton Snapchat actif</label>
+ <label className="block text-xs text-mu">Telegram (pseudo)<input name="telegram" defaultValue={s?.telegram||''} className={inp}/></label><label className="flex gap-2 text-sm"><input type="checkbox" name="te" defaultChecked={s?.telegram_enabled}/>Bouton Telegram actif</label>
+ <label className="block text-xs text-mu">Livraison et retours<input name="delivery" defaultValue={s?.delivery_info||''} className={inp}/></label><button className={btn}>Enregistrer</button></form>
+ <div className={card+' h-fit text-center'}><img src={qr} alt="QR code" className="mx-auto rounded-lg bg-white"/><p className="mt-2 break-all text-xs text-mu">{url}</p><a href={url} target="_blank" className="mt-2 inline-block text-sm text-brand">Ouvrir ↗</a><a href={qr} download="qr-boutique.png" className="mt-2 block text-sm text-brand">Télécharger le QR</a></div></div></div>}

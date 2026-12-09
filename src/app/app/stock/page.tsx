@@ -1,0 +1,7 @@
+import {ctx} from '@/lib/ctx';import {card,btn2} from '@/lib/ui';import {adjustStock} from '../actions';
+export default async function P(){const {sb,bid}=await ctx();
+ const [{data:ps=[]},{data:mv=[]}]:any=await Promise.all([sb.from('products').select('id,name,stock,visibility').eq('business_id',bid).neq('visibility','archived').order('stock'),sb.from('inventory').select('delta,reason,created_at,products(name)').eq('business_id',bid).order('created_at',{ascending:false}).limit(15)]);
+ const low=ps.filter((p:any)=>p.stock<=3);
+ return <div><h1 className="mb-4 text-2xl font-bold">Stock</h1>{low.length>0&&<div className={card+' mb-4 !border-amber-500/50 text-amber-400'}>⚠️ Stock faible : {low.map((p:any)=>`${p.name} (${p.stock})`).join(', ')}</div>}
+ <div className={card+' overflow-x-auto'}><table className="w-full text-sm"><tbody>{ps.map((p:any)=><tr key={p.id} className="border-t border-line"><td className="py-2">{p.name}</td><td className="font-bold">{p.stock}</td><td><div className="flex gap-1">{[-1,1,10].map(d=><form key={d} action={adjustStock}><input type="hidden" name="id" value={p.id}/><input type="hidden" name="d" value={d}/><button className={btn2}>{d>0?'+'+d:d}</button></form>)}</div></td></tr>)}</tbody></table></div>
+ <div className={card+' mt-4'}><h2 className="mb-2 font-semibold">Mouvements</h2>{mv.length?mv.map((m:any,i:number)=><p key={i} className="text-sm text-mu">{new Date(m.created_at).toLocaleString('fr-FR')} — {m.products?.name} : {m.delta>0?'+':''}{m.delta}</p>):<p className="text-sm text-mu">Aucun mouvement.</p>}</div></div>}
